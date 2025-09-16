@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Meu Advent of Code</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #111; color: #eee; }
+    h1 { text-align: center; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 20px;
+    }
+    .day {
+      background: #222;
+      padding: 20px;
+      text-align: center;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .day:hover { background: #333; }
+    .stars { color: gold; margin-top: 5px; }
+    textarea { width: 100%; height: 150px; margin-top: 10px; }
+    button { margin: 10px 5px; padding: 6px 12px; }
+  </style>
+</head>
+<body>
+  <h1>🎄 Advent of Code (versão caseira)</h1>
+
+  <div class="grid" id="calendar"></div>
+
+  <div id="solver" style="display:none; margin:20px;">
+    <h2 id="solverTitle"></h2>
+    <textarea id="input"></textarea>
+    <br>
+    <button onclick="salvarInput()">Salvar Entrada</button>
+    <button onclick="resolver()">Resolver</button>
+    <pre id="output"></pre>
+  </div>
+
+  <!-- Seus scripts de dias -->
+  <script src="src/"></script>
+  <script src="dias/day2.js"></script>
+
+  <script>
+    const totalDias = 25;
+
+    // Progresso salvo no navegador
+    let progresso = JSON.parse(localStorage.getItem("aocProgresso") || "{}");
+
+    // Monta o calendário
+    const grid = document.getElementById("calendar");
+    for (let i = 1; i <= totalDias; i++) {
+      const div = document.createElement("div");
+      div.className = "day";
+      div.innerHTML = `Dia ${i}<div class="stars" id="stars-${i}">${mostrarEstrelas(i)}</div>`;
+      div.onclick = () => abrirDia(i);
+      grid.appendChild(div);
+    }
+
+    // Mostra estrelas do progresso
+    function mostrarEstrelas(dia) {
+      if (!progresso[dia] || !progresso[dia].estrelas) return "";
+      return "⭐".repeat(progresso[dia].estrelas);
+    }
+
+    let diaAtual = null;
+
+    function abrirDia(dia) {
+      diaAtual = dia;
+      document.getElementById("solver").style.display = "block";
+      document.getElementById("solverTitle").textContent = "Dia " + dia;
+
+      // Recupera input salvo
+      document.getElementById("input").value = progresso[dia]?.input || "";
+      document.getElementById("output").textContent = "";
+    }
+
+    function salvarInput() {
+      if (!diaAtual) return;
+      if (!progresso[diaAtual]) progresso[diaAtual] = {};
+      progresso[diaAtual].input = document.getElementById("input").value;
+      localStorage.setItem("aocProgresso", JSON.stringify(progresso));
+      alert("Entrada salva!");
+    }
+
+    function resolver() {
+      if (!diaAtual) return;
+      const input = document.getElementById("input").value.trim();
+      let resultado = "";
+
+      try {
+        switch (diaAtual) {
+          case 1: resultado = day1(input); break;
+          case 2: resultado = day2(input); break;
+          default: resultado = "Dia não implementado ainda.";
+        }
+      } catch (e) {
+        resultado = "Erro ao resolver: " + e.message;
+      }
+
+      document.getElementById("output").textContent = resultado;
+
+      // Marca progresso com estrelas (exemplo: 2 partes resolvidas)
+      if (!progresso[diaAtual]) progresso[diaAtual] = {};
+      progresso[diaAtual].estrelas = 2; // você pode ajustar conforme lógica
+      localStorage.setItem("aocProgresso", JSON.stringify(progresso));
+      document.getElementById("stars-" + diaAtual).textContent = mostrarEstrelas(diaAtual);
+    }
+  </script>
+</body>
+</html>
